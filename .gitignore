@@ -70,3 +70,18 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Combfall (browser game)
+node_modules/
+/dist/
+/dev/
+/out/
+/android/app/src/main/assets/
+/android/local.properties
+/android/build/
+/android/app/build/
+/windows/web/
+*.exe
+*.syso
+*.keystore
+*.jks
