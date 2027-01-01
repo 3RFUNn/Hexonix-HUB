@@ -41,9 +41,9 @@ export const BOARD_WIDTH = 9 * SQRT3 + 1.9;
 export const BOARD_HEIGHT = 14 + 1.9;
 const TRAY_RATIO = 0.66;
 const MAX_HEX = 72;
-/** The longest piece is 4 cells wide; the tallest spans 4 rows. Both plus a little air. */
+/** The longest piece is 4 cells wide; the boomerang on its side spans 5 rows. */
 const PIECE_WIDTH = 4 * SQRT3 + 0.5;
-const PIECE_HEIGHT = 4 * 1.5 + 1.1;
+const PIECE_HEIGHT = 4 * 1.5 + 2;
 
 const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
 

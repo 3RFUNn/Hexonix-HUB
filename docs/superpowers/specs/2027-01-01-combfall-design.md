@@ -9,7 +9,7 @@ game that runs in the browser and ships as three files: **HTML**, **Android APK*
 
 ## Not part of this
 - No GitHub Pages or other hosting.
-- The old Unity files stay in the repo as they are.
+- The old Unity files are removed from the repo; they stay reachable in its history.
 - No online leaderboard, accounts, ads or tracking. English only.
 - Nothing copied from Hexonix: own name, art, sound and scene.
 

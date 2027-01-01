@@ -135,7 +135,8 @@ export const pruneTileTextures = (sizesInUse: readonly number[]): void => {
   for (const [id, texture] of textures) {
     const size = id.split('|')[1]?.split('@')[0] ?? '';
     if (keep.has(size) && id.endsWith(ratio)) continue;
-    texture.destroy(true);
+    // Not destroy(): the renderer may still hold it for a frame, and then loads it again by itself.
+    texture.source.unload();
     textures.delete(id);
   }
 };
