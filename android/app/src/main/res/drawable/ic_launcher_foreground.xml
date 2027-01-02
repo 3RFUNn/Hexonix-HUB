@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The three tiles of src/icon.svg, inside the 66 dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.145"
+        android:scaleY="0.145"
+        android:translateX="54"
+        android:translateY="56.75">
+        <group android:translateX="-92" android:translateY="53">
+            <group android:translateY="15">
+                <path
+                    android:fillColor="#8F1F14"
+                    android:pathData="M0-82L71-41V41L0 82L-71 41V-41Z"
+                    android:strokeColor="#8F1F14"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="26" />
+            </group>
+            <path
+                android:fillColor="#E9533C"
+                android:pathData="M0-82L71-41V41L0 82L-71 41V-41Z"
+                android:strokeColor="#E9533C"
+                android:strokeLineJoin="round"
+                android:strokeWidth="26" />
+            <path
+                android:fillColor="#FF7A62"
+                android:pathData="M0-60L52-30V30L0 60L-52 30V-30Z" />
+        </group>
+        <group android:translateX="92" android:translateY="53">
+            <group android:translateY="15">
+                <path
+                    android:fillColor="#2A3596"
+                    android:pathData="M0-82L71-41V41L0 82L-71 41V-41Z"
+                    android:strokeColor="#2A3596"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="26" />
+            </group>
+            <path
+                android:fillColor="#5B6FE6"
+                android:pathData="M0-82L71-41V41L0 82L-71 41V-41Z"
+                android:strokeColor="#5B6FE6"
+                android:strokeLineJoin="round"
+                android:strokeWidth="26" />
+            <path
+                android:fillColor="#8FA2FF"
+                android:pathData="M0-60L52-30V30L0 60L-52 30V-30Z" />
+        </group>
+        <group android:translateX="0" android:translateY="-106">
+            <group android:translateY="15">
+                <path
+                    android:fillColor="#A85C00"
+                    android:pathData="M0-82L71-41V41L0 82L-71 41V-41Z"
+                    android:strokeColor="#A85C00"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="26" />
+            </group>
+            <path
+                android:pathData="M0-82L71-41V41L0 82L-71 41V-41Z"
+                android:strokeLineJoin="round"
+                android:strokeWidth="26">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endColor="#F29A0C"
+                        android:endY="95"
+                        android:startColor="#FFD163"
+                        android:startX="0"
+                        android:endX="0"
+                        android:startY="-95"
+                        android:type="linear" />
+                </aapt:attr>
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:endColor="#F29A0C"
+                        android:endY="95"
+                        android:startColor="#FFD163"
+                        android:startX="0"
+                        android:endX="0"
+                        android:startY="-95"
+                        android:type="linear" />
+                </aapt:attr>
+            </path>
+            <path
+                android:pathData="M0-60L52-30V30L0 60L-52 30V-30Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endColor="#FFC043"
+                        android:endY="60"
+                        android:startColor="#F29A0C"
+                        android:startX="0"
+                        android:endX="0"
+                        android:startY="-60"
+                        android:type="linear" />
+                </aapt:attr>
+            </path>
+            <path
+                android:fillColor="#CCFFFFFF"
+                android:pathData="M-41-38A17 8 -28 1 1 -11-54A17 8 -28 1 1 -41-38Z" />
+        </group>
+    </group>
+</vector>

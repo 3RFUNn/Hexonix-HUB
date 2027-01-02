@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silhouette of the three tiles, tinted by themed icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.145"
+        android:scaleY="0.145"
+        android:translateX="54"
+        android:translateY="56.75">
+        <group android:translateX="-92" android:translateY="60">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M0-82L71-41V41L0 82L-71 41V-41Z"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeLineJoin="round"
+                android:strokeWidth="26" />
+        </group>
+        <group android:translateX="92" android:translateY="60">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M0-82L71-41V41L0 82L-71 41V-41Z"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeLineJoin="round"
+                android:strokeWidth="26" />
+        </group>
+        <group android:translateX="0" android:translateY="-99">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M0-82L71-41V41L0 82L-71 41V-41Z"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeLineJoin="round"
+                android:strokeWidth="26" />
+        </group>
+    </group>
+</vector>
