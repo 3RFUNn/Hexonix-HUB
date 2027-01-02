@@ -1,0 +1,105 @@
+# Builds the game for the browser, Android and Windows, then publishes a release with all three files.
+# Start it by hand: Actions > Release > Run workflow.
+# Needs two repository secrets, made from the Android signing key:
+#   COMBFALL_KEYSTORE_BASE64    the .keystore file as Base64 text
+#   COMBFALL_KEYSTORE_PASSWORD  its password
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Name of the release, also used as its tag
+        required: true
+        default: V1.00
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      # The certificate of the key that signed V1.00. Phones refuse an update signed with any other.
+      CERTIFICATE: b6057263742c0577a0a265ad85c14d2d208dc67b7a4842c8534bf7191fd52b92
+    steps:
+      - name: Check the name and the secrets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          KEYSTORE_BASE64: ${{ secrets.COMBFALL_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.COMBFALL_KEYSTORE_PASSWORD }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [[ $GITHUB_REF == refs/heads/main ]] || fail "Choose the branch main under Run workflow"
+          [[ $VERSION =~ ^[Vv]?[0-9]+(\.[0-9]+)+$ ]] || fail "The name must look like V1.00"
+          [[ -n $KEYSTORE_BASE64 ]] || fail "Add the repository secret COMBFALL_KEYSTORE_BASE64 first (Settings > Secrets and variables > Actions)"
+          [[ -n $PASSWORD ]] || fail "Add the repository secret COMBFALL_KEYSTORE_PASSWORD first (Settings > Secrets and variables > Actions)"
+          if gh release view "$VERSION" >/dev/null 2>&1; then fail "The release $VERSION already exists. Delete it first, or enter a new name"; fi
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27'
+          cache: false
+
+      - name: Check the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.COMBFALL_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.COMBFALL_KEYSTORE_PASSWORD }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          key=$(mktemp)
+          trap 'rm -f "$key" "$key.cer"' EXIT
+          base64 --decode --ignore-garbage <<<"$KEYSTORE_BASE64" >"$key" 2>/dev/null || fail "COMBFALL_KEYSTORE_BASE64 is damaged. Paste the whole text again"
+          keytool -exportcert -keystore "$key" -storepass:env PASSWORD -alias combfall -file "$key.cer" >/dev/null 2>&1 ||
+            fail "The signing key does not open. Paste both secrets again, without extra spaces or lines"
+          sha256sum "$key.cer" | grep -q "$CERTIFICATE" || fail "This is not the key that signed V1.00"
+
+      - name: Test and build the game
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build
+          mkdir -p out
+          cp dist/index.html out/Combfall.html
+
+      - name: Build the Windows app
+        run: scripts/build-windows.sh
+
+      - name: Build the Android app
+        env:
+          KEYSTORE_BASE64: ${{ secrets.COMBFALL_KEYSTORE_BASE64 }}
+          COMBFALL_KEYSTORE_PASSWORD: ${{ secrets.COMBFALL_KEYSTORE_PASSWORD }}
+          COMBFALL_KEYSTORE: ${{ runner.temp }}/combfall.keystore
+        run: |
+          trap 'rm -f "$COMBFALL_KEYSTORE"' EXIT
+          base64 --decode --ignore-garbage <<<"$KEYSTORE_BASE64" >"$COMBFALL_KEYSTORE"
+          scripts/build-android.sh
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs out/Combfall.apk | tee certificate.txt
+          grep -q "$CERTIFICATE" certificate.txt || { echo "::error::The APK is not signed with the Combfall key"; exit 1; }
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$VERSION" out/Combfall.html out/Combfall.apk out/Combfall.exe \
+            --target "$GITHUB_SHA" --title "Combfall $VERSION" --notes-file .github/release-notes.md
+          echo "Published: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$VERSION" >>"$GITHUB_STEP_SUMMARY"
