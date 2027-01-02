@@ -1,6 +1,6 @@
 {
   "name": "combfall",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "private": true,
   "description": "Combfall: a hexagon block puzzle against the clock",
   "type": "module",
