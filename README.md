@@ -2,6 +2,8 @@
 
 A hex puzzle with a five minute clock. Drag pieces onto the comb and fill a line from edge to edge to clear it.
 
+**[Play it in your browser](https://3rfunn.github.io/CombFall/)**
+
 <p>
   <img src="docs/pictures/title.webp" width="24%" alt="Title screen">
   <img src="docs/pictures/game.webp" width="24%" alt="A game in progress">
@@ -24,7 +26,7 @@ On a computer, right click or `R` turns the piece you're holding, and `Esc` or `
 
 ## Download
 
-Get it from the [releases page](https://github.com/3RFUNn/CombFall/releases). It works offline.
+To play offline, get it from the [releases page](https://github.com/3RFUNn/CombFall/releases).
 
 - **Browser:** open `Combfall.html`. Needs Chrome or Edge 84, Firefox 100, Safari 15, or newer.
 - **Android 8 and up:** install `Combfall.apk`. Your phone will ask if you trust the source.
