@@ -47,6 +47,8 @@ The apps wrap that one file, so run `npm run build` first:
 - **Android:** `scripts/build-android.sh` writes `out/Combfall.apk`. It needs Java 21 and an Android SDK in `ANDROID_HOME`. Set `COMBFALL_KEYSTORE` and `COMBFALL_KEYSTORE_PASSWORD` to sign a release. The key's alias must be `combfall`, and its password the same as the keystore's. Always use the same key, or phones refuse the update. The key never belongs in this repo.
 - **Windows:** `scripts/build-windows.sh` writes `out/Combfall.exe`. It needs Go 1.27 and works on any system.
 
+To publish a release, open **Actions**, choose **Release** and press **Run workflow**. It builds and tests everything, then publishes all three files. It needs the signing key as two repository secrets, which are described at the top of `.github/workflows/release.yml`. The text of the release is in `.github/release-notes.md`. For a new version, rewrite it and raise the version in `package.json`, `android/app/build.gradle` (`versionCode` and `versionName`) and `windows/winres/winres.json`.
+
 ## How it is put together
 
 | Folder | What is in it |
