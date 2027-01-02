@@ -37,7 +37,6 @@ export const multiplierDrop = (
   const body = new Sprite({ texture: bigDropTexture(), anchor: 0.5 });
   body.scale.set(diameter / BIG_DROP_SIZE);
   const text = label(`${multiplier}×`, diameter * 0.58, '#ffffff');
-  text.y = diameter * 0.03;
   holder.addChild(halo, body, text);
   holder.position.set(from.x, from.y);
   layer.addChild(holder);

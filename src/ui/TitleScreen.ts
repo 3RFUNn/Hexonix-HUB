@@ -43,14 +43,11 @@ const PIECES: readonly (readonly ArtCell[])[] = [
 const logo = (): HTMLElement => {
   const heading = el('h1', 'logo');
   heading.setAttribute('aria-label', 'Combfall');
-  let index = 0;
   for (const word of WORDS) {
     const row = el('span', 'logo-word');
     row.setAttribute('aria-hidden', 'true');
     for (const [letter, color] of word) {
-      const tile = el('span', 'logo-tile', tileArt(color), el('b', '', letter));
-      tile.style.setProperty('--i', String(index++));
-      row.append(tile);
+      row.append(el('span', 'logo-tile', tileArt(color), el('b', '', letter)));
     }
     heading.append(row);
   }

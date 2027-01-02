@@ -1,14 +1,14 @@
 @font-face {
-  font-family: "Lalezar";
+  font-family: "Lilita One";
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url("@fontsource/lalezar/files/lalezar-latin-400-normal.woff2") format("woff2");
+  src: url("@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Vazirmatn Variable";
+  font-family: "Andika";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400;
   font-display: block;
-  src: url("@fontsource-variable/vazirmatn/files/vazirmatn-latin-wght-normal.woff2") format("woff2");
+  src: url("@fontsource/andika/files/andika-latin-400-normal.woff2") format("woff2");
 }

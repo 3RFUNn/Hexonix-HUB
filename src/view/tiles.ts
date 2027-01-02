@@ -1,7 +1,7 @@
 import { Container, Sprite, type Texture } from 'pixi.js';
 import type { ColorId, Multiplier, Tile } from '../core/types';
 import { canvasTexture } from './canvasTexture';
-import { FONT_DISPLAY, TILE_COLORS } from './theme';
+import { FONT_DISPLAY, FONT_TEXT, TILE_COLORS } from './theme';
 
 /** Tiles are drawn once per colour and size on a canvas, then shown as sprites: sharp and cheap. */
 
@@ -100,9 +100,9 @@ const labelTexture = (color: ColorId, multiplier: Multiplier, size: number): Tex
     ctx.lineJoin = 'round';
     ctx.lineWidth = size * 0.2;
     ctx.strokeStyle = TILE_COLORS[color].dark;
-    ctx.strokeText(text, 0, size * 0.05);
+    ctx.strokeText(text, 0, size * 0.01);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(text, 0, size * 0.05);
+    ctx.fillText(text, 0, size * 0.01);
   });
 
 /** One tile on screen, centred on its own origin, with its multiplier printed on it. Never rotate it. */
@@ -147,7 +147,7 @@ export const loadFonts = async (): Promise<void> => {
   try {
     await Promise.all([
       document.fonts.load(`40px ${FONT_DISPLAY}`, '0123456789×'),
-      document.fonts.load('500 16px "Vazirmatn Variable"', 'abc'),
+      document.fonts.load(`16px ${FONT_TEXT}`, 'abc'),
     ]);
   } catch {
     // The system font is used instead.

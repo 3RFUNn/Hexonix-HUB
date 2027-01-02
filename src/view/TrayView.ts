@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { Circle, Container, type FederatedPointerEvent, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
+import { Circle, Container, type FederatedPointerEvent, Graphics, Rectangle, Sprite } from 'pixi.js';
 import type { ITrayView, TrayHooks } from '../contracts';
 import { cellToPoint, rotateClockwise } from '../core/hex';
 import type { Cell, Piece, SlotIndex, TraySlot } from '../core/types';
@@ -129,32 +129,29 @@ class PieceNode extends Container {
   }
 }
 
-/** Hexagonal button with a clockwise arrow. */
+/** Hexagonal button with a clockwise arrow. Its face sinks onto its side when pressed. */
 class RotateButton extends Container {
-  private readonly body = new Container();
+  private readonly side = new Graphics();
+  private readonly face = new Container();
   private readonly plate = new Graphics();
-  private readonly shine = new Graphics();
   private readonly arrow = new Graphics();
+  private depth = 0;
 
   constructor() {
     super();
-    this.shine.alpha = 0;
-    this.body.addChild(this.plate, this.shine, this.arrow);
-    this.addChild(this.body);
+    this.face.addChild(this.plate, this.arrow);
+    this.addChild(this.side, this.face);
     this.eventMode = 'static';
     this.cursor = 'pointer';
   }
 
   resize(radius: number): void {
-    const corner = radius * 0.18;
-    this.plate
-      .clear()
-      .roundPoly(0, 0, radius, 6, corner)
-      .fill({ color: THEME.cream, alpha: 0.09 })
-      .stroke({ color: THEME.cream, alpha: 0.42, width: Math.max(1.5, radius * 0.075) });
-    this.shine.clear().roundPoly(0, 0, radius, 6, corner).fill({ color: THEME.gold, alpha: 0.4 });
+    const corner = radius * 0.2;
+    this.depth = radius * 0.15;
+    this.side.clear().roundPoly(0, this.depth, radius, 6, corner).fill(THEME.shade);
+    this.plate.clear().roundPoly(0, 0, radius, 6, corner).fill(THEME.raised);
     const ring = radius * 0.39;
-    const width = Math.max(2.5, radius * 0.13);
+    const width = Math.max(3, radius * 0.15);
     const start = Math.PI * 0.08;
     const end = Math.PI * 1.68;
     const tip = turnPoint({ x: ring, y: 0 }, end);
@@ -162,14 +159,14 @@ class RotateButton extends Container {
       const p = turnPoint({ x: across, y: a }, end);
       return { x: tip.x + p.x, y: tip.y + p.y };
     };
-    const head = radius * 0.27;
+    const head = radius * 0.3;
     const front = along(head, 0);
     const outer = along(-head * 0.15, head * 0.85);
     const inner = along(-head * 0.15, -head * 0.85);
     this.arrow
       .clear()
       .arc(0, 0, ring, start, end)
-      .stroke({ color: THEME.cream, width, cap: 'round' })
+      .stroke({ color: THEME.cream, width })
       .poly([front.x, front.y, outer.x, outer.y, inner.x, inner.y])
       .fill(THEME.cream);
     this.hitArea = new Circle(0, 0, Math.max(22, radius * 1.1));
@@ -177,15 +174,13 @@ class RotateButton extends Container {
 
   press(): void {
     this.settle();
-    gsap.to(this.body.scale, { x: 0.86, y: 0.86, duration: 0.07, yoyo: true, repeat: 1 });
-    gsap.fromTo(this.shine, { alpha: 1 }, { alpha: 0, duration: 0.3 });
+    gsap.to(this.face, { y: this.depth, duration: 0.06, yoyo: true, repeat: 1 });
     gsap.to(this.arrow, { rotation: SIXTH, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.out' });
   }
 
   settle(): void {
-    killTweens(this.body.scale, this.shine, this.arrow);
-    this.body.scale.set(1);
-    this.shine.alpha = 0;
+    killTweens(this.face, this.arrow);
+    this.face.y = 0;
     this.arrow.rotation = 0;
   }
 
@@ -196,7 +191,8 @@ class RotateButton extends Container {
 }
 
 interface Tray {
-  readonly glow: Sprite;
+  /** The hollow the piece lies in. */
+  readonly bed: Graphics;
   readonly zone: Container;
   readonly holder: Container;
   readonly button: RotateButton;
@@ -223,26 +219,9 @@ interface Drag {
   anchor: Cell | null;
 }
 
-const glowTexture = (): Texture => {
-  const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 128;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gradient.addColorStop(0, 'rgba(255,243,208,0.17)');
-    gradient.addColorStop(0.55, 'rgba(255,243,208,0.08)');
-    gradient.addColorStop(1, 'rgba(255,243,208,0)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 128, 128);
-  }
-  return Texture.from(canvas);
-};
-
 export class TrayView implements ITrayView {
   readonly root = new Container();
   readonly dragLayer = new Container();
-  private readonly glow = glowTexture();
   private readonly trays: readonly Tray[];
   private readonly listeners = new AbortController();
   private layout: Layout | null = null;
@@ -268,8 +247,14 @@ export class TrayView implements ITrayView {
       const tray = this.tray(slot);
       const { box, center, rotate } = layout.trays[slot];
       this.land(slot);
-      tray.glow.position.set(center.x, center.y);
-      tray.glow.setSize(box.width * 1.08, Math.min(box.height * 1.25, box.width * 1.15));
+      const gap = Math.min(5, box.width * 0.03);
+      const cut = layout.traySize;
+      tray.bed
+        .clear()
+        .chamferRect(box.x + gap, box.y + gap, box.width - gap * 2, box.height - gap * 2, cut)
+        .fill(THEME.shade)
+        .chamferRect(box.x + gap, box.y + gap + 3, box.width - gap * 2, box.height - gap * 2 - 3, cut)
+        .fill(THEME.recess);
       tray.zone.hitArea = new Rectangle(box.x, box.y, box.width, box.height);
       tray.holder.position.set(center.x, center.y);
       tray.button.position.set(rotate.center.x, rotate.center.y);
@@ -366,7 +351,6 @@ export class TrayView implements ITrayView {
     gsap.killTweensOf(this.root);
     this.root.destroy({ children: true });
     this.dragLayer.destroy({ children: true });
-    this.glow.destroy(true);
   }
 
   private tray(slot: SlotIndex): Tray {
@@ -376,7 +360,7 @@ export class TrayView implements ITrayView {
   }
 
   private createTray(slot: SlotIndex): Tray {
-    const glow = new Sprite({ texture: this.glow, anchor: 0.5 });
+    const bed = new Graphics();
     const zone = new Container();
     const holder = new Container();
     const button = new RotateButton();
@@ -390,8 +374,8 @@ export class TrayView implements ITrayView {
       button.press();
       this.hooks.rotate(slot);
     });
-    this.root.addChild(glow, zone, holder, button);
-    return { glow, zone, holder, button, content: null, rest: null, preview: null, flight: null };
+    this.root.addChild(bed, zone, holder, button);
+    return { bed, zone, holder, button, content: null, rest: null, preview: null, flight: null };
   }
 
   private usable(): boolean {

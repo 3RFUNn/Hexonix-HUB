@@ -14,7 +14,7 @@ const inlineIcon = (): Plugin => ({
   },
 });
 
-const FONTS = ['@fontsource/lalezar', '@fontsource-variable/vazirmatn'];
+const FONTS = ['@fontsource/lilita-one', '@fontsource/andika'];
 
 /** Everyone who receives the built file also receives the licences of what is inside it. */
 const licences = (): Plugin => ({
