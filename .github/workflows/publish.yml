@@ -1,0 +1,74 @@
+# Replaces the V1.00 release with the three finished game files.
+# Start it by hand, once: Actions > Replace V1.00 > Run workflow.
+# The files wait in the folder release-files on a temporary branch, which is deleted at the end.
+name: Replace V1.00
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: publish
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FILES_BRANCH: claude/serene-ptolemy-m6r1da
+      SUMS: |
+        e713fb5528daf0f6fcc979c60c764cd1364017a359ea661cfd05563a9715176e  Combfall.html
+        56f88572eb8be1e22ab3b2168887ae1e917c2285b6542454cf99ba3f47a3acbd  Combfall.apk
+        eff1c910832d7010d188df7d63a90b4c2cb664aa0d322de02cd51dabab73d218  Combfall.exe
+      NOTES: |
+        A hex puzzle with a five minute clock. Fill a line from edge to edge to clear it.
+
+        - **Browser:** open `Combfall.html`.
+        - **Android 8 and up:** install `Combfall.apk`.
+        - **Windows 10 and 11:** run `Combfall.exe`. It isn't signed, so Windows may warn you. Click "More info", then "Run anyway".
+
+        This replaces the first V1.00, where the pieces were invisible on many phones. If you had that one on Android, uninstall it first. Your best score will be lost.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.FILES_BRANCH }}
+          persist-credentials: false
+
+      # Nothing is deleted unless the new files are here and are the tested ones.
+      - name: Check the new files
+        run: |
+          cd release-files
+          printf '%s' "$SUMS" | sha256sum --check --strict
+
+      - name: Delete the old release and its tag
+        run: |
+          if gh release view V1.00 >/dev/null 2>&1; then
+            gh release delete V1.00 --yes
+          fi
+          if gh api "repos/$GH_REPO/git/ref/tags/V1.00" >/dev/null 2>&1; then
+            gh api --method DELETE "repos/$GH_REPO/git/refs/tags/V1.00"
+          fi
+
+      - name: Publish the new release
+        run: |
+          cd release-files
+          gh release create V1.00 Combfall.html Combfall.apk Combfall.exe \
+            --target "$GITHUB_SHA" --title "CombFall V1.00" --notes "$NOTES"
+
+      - name: Check the published release
+        run: |
+          if [[ $(gh api "repos/$GH_REPO/commits/V1.00" --jq .sha) != "$GITHUB_SHA" ]]; then
+            echo "::error::The tag V1.00 does not point to this version"
+            exit 1
+          fi
+          gh release download V1.00 --dir published
+          cd published
+          printf '%s' "$SUMS" | sha256sum --check --strict
+          echo "Published: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/V1.00" >>"$GITHUB_STEP_SUMMARY"
+
+      - name: Delete the temporary branch
+        run: gh api --method DELETE "repos/$GH_REPO/git/refs/heads/$FILES_BRANCH"
