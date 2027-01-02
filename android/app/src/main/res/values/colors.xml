@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- THEME.page in src/view/theme.ts -->
-    <color name="sky_edge">#07262A</color>
+    <color name="table">#1D4B47</color>
 </resources>

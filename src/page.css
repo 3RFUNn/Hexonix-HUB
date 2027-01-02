@@ -4,7 +4,7 @@ body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #07262a;
+  background: #1d4b47;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -27,7 +27,7 @@ body {
   display: grid;
   place-items: center;
   padding: 2rem;
-  color: #fff3d0;
+  color: #fdf1d3;
   font:
     500 1.1rem / 1.5 system-ui,
     sans-serif;

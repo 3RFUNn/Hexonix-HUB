@@ -44,7 +44,8 @@ Both load the same `dist/index.html`.
 | Second clearing move in a row, one 5-cell line | 5 × 30 = 150, plus 5 |
 
 ## What the player sees
-- **Scene:** a beehive at night. Glossy honey, red, green and blue tiles on a cream board, dark teal sky.
+- **Scene:** a board game on a dark green table. Glossy honey, red, green and blue tiles on a cream board. Everything
+  around the tiles is flat: solid colours and hard edges, no see-through panels.
 - **Title:** name in tiles, Play, best score, How to play, sound and music switches.
 - **Start:** 3, 2, 1, Go. The clock starts at Go. How to play opens by itself before the very first game.
 - **Playing:** score, time, pause, streak. The ring around the board burns down with the time.

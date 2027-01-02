@@ -39,7 +39,7 @@ final class GamePage {
     @SuppressLint("SetJavaScriptEnabled")
     static WebView create(Context context, Runnable onRendererGone) {
         WebView view = new WebView(context);
-        view.setBackgroundColor(context.getColor(R.color.sky_edge));
+        view.setBackgroundColor(context.getColor(R.color.table));
         view.setOverScrollMode(View.OVER_SCROLL_NEVER);
         view.setVerticalScrollBarEnabled(false);
         view.setHorizontalScrollBarEnabled(false);

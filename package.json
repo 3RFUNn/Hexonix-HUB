@@ -1,6 +1,6 @@
 {
   "name": "combfall",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Combfall: a hexagon block puzzle against the clock",
   "type": "module",
@@ -17,8 +17,8 @@
     "fix": "biome check --write ."
   },
   "dependencies": {
-    "@fontsource-variable/vazirmatn": "6.0.2",
-    "@fontsource/lalezar": "6.0.2",
+    "@fontsource/andika": "6.0.3",
+    "@fontsource/lilita-one": "6.0.0",
     "gsap": "3.15.1",
     "pixi.js": "8.24.0"
   },

@@ -40,7 +40,7 @@ func main() {
 		Height:           size.height,
 		MinWidth:         size.minWidth,
 		MinHeight:        size.minHeight,
-		BackgroundColour: options.NewRGB(0x07, 0x26, 0x2a),
+		BackgroundColour: options.NewRGB(0x1d, 0x4b, 0x47),
 		AssetServer:      &assetserver.Options{Assets: page},
 		OnStartup:        func(ctx context.Context) { running.Store(ctx) },
 		// The page knows nothing about Windows, so the host adds what it needs after loading.
@@ -78,16 +78,16 @@ func userDataPath() string {
 }
 
 func titleBarTheme() *windows.ThemeSettings {
-	sky := windows.RGB(0x07, 0x26, 0x2a)
-	cream := windows.RGB(0xff, 0xf3, 0xd0)
-	mist := windows.RGB(0xcf, 0xe3, 0xd2)
+	table := windows.RGB(0x1d, 0x4b, 0x47)
+	cream := windows.RGB(0xfd, 0xf1, 0xd3)
+	mist := windows.RGB(0xbc, 0xd3, 0xc6)
 	return &windows.ThemeSettings{
-		DarkModeTitleBar:          sky,
-		DarkModeTitleBarInactive:  sky,
+		DarkModeTitleBar:          table,
+		DarkModeTitleBarInactive:  table,
 		DarkModeTitleText:         cream,
 		DarkModeTitleTextInactive: mist,
-		DarkModeBorder:            sky,
-		DarkModeBorderInactive:    sky,
+		DarkModeBorder:            table,
+		DarkModeBorderInactive:    table,
 	}
 }
 

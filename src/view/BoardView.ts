@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { Container, FillGradient, Graphics, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import type { DetachedTile, IBoardView } from '../contracts';
 import { CELLS, cellToPoint, SQRT3 } from '../core/hex';
 import type { CellIndex, ColorId, Tile } from '../core/types';
@@ -14,13 +14,6 @@ const PLATE_ROUND = 1.2;
 const FRAME_HALF = 7.78;
 const RING_HALF = 7.56;
 const RING_WIDTH = 0.3;
-/** Glow around the lit band as [extra width, alpha], widest first. */
-const GLOW: readonly (readonly [number, number])[] = [
-  [0.46, 0.07],
-  [0.3, 0.1],
-  [0.14, 0.17],
-];
-
 const roundAt = (half: number): number => PLATE_ROUND + (half - PLATE_HALF);
 
 /** A point on a rounded flat-topped hexagon, with its outward normal and the distance walked to it. */
@@ -80,7 +73,7 @@ const band = (samples: readonly Sample[], outer: number, inner: number): number[
 const pixelRatio = (): number => Math.min(3, Math.max(1, globalThis.devicePixelRatio || 1));
 
 /** A picture drawn once on a canvas, with (0,0) in its middle. Sizes are in CSS pixels. */
-const bake = (halfW: number, halfH: number, draw: (ctx: CanvasRenderingContext2D, ratio: number) => void) => {
+const bake = (halfW: number, halfH: number, draw: (ctx: CanvasRenderingContext2D) => void) => {
   const ratio = Math.min(pixelRatio(), 4096 / (2 * Math.max(halfW, halfH)));
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(halfW * 2 * ratio);
@@ -88,39 +81,24 @@ const bake = (halfW: number, halfH: number, draw: (ctx: CanvasRenderingContext2D
   const ctx = canvas.getContext('2d');
   if (ctx) {
     ctx.setTransform(ratio, 0, 0, ratio, canvas.width / 2, canvas.height / 2);
-    draw(ctx, ratio);
+    draw(ctx);
   }
   return canvasTexture(canvas, ratio);
 };
 
 const plateTexture = (size: number): Texture =>
-  bake(9.8 * size, 9 * size, (ctx, ratio) => {
-    const trace = (half: number): void => {
+  bake(9.8 * size, 9 * size, (ctx) => {
+    const layer = (half: number, y: number, fill: string): void => {
       ctx.beginPath();
-      for (const s of outline(half * size, roundAt(half) * size)) ctx.lineTo(s.x, s.y);
+      for (const s of outline(half * size, roundAt(half) * size)) ctx.lineTo(s.x, s.y + y * size);
       ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
     };
-    trace(FRAME_HALF);
-    ctx.shadowColor = 'rgba(0,12,14,0.6)';
-    ctx.shadowBlur = size * 0.9 * ratio;
-    ctx.shadowOffsetY = size * 0.35 * ratio;
-    ctx.fillStyle = THEME.ringEmpty;
-    ctx.fill();
-    ctx.shadowColor = 'transparent';
-
-    trace(PLATE_HALF);
-    ctx.fillStyle = THEME.board;
-    ctx.fill();
-    const sheen = ctx.createLinearGradient(0, -PLATE_HALF * size, 0, PLATE_HALF * size);
-    sheen.addColorStop(0, 'rgba(255,255,255,0.3)');
-    sheen.addColorStop(0.45, 'rgba(255,255,255,0)');
-    sheen.addColorStop(1, 'rgba(168,92,0,0.1)');
-    ctx.fillStyle = sheen;
-    ctx.fill();
-    trace(PLATE_HALF - 0.07);
-    ctx.lineWidth = size * 0.07;
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-    ctx.stroke();
+    layer(FRAME_HALF, 0.34, THEME.shade);
+    layer(FRAME_HALF, 0, THEME.ringEmpty);
+    layer(PLATE_HALF, 0, THEME.boardEdge);
+    layer(PLATE_HALF - 0.05, -0.05, THEME.board);
 
     for (const cell of CELLS) {
       const { x, y } = cellToPoint(cell, size);
@@ -130,21 +108,30 @@ const plateTexture = (size: number): Texture =>
       ctx.fillStyle = THEME.cellShade;
       ctx.fill();
       ctx.clip();
-      traceHex(ctx, x, y + size * 0.11, size * 0.93);
+      traceHex(ctx, x, y + size * 0.13, size * 0.93);
       ctx.fillStyle = THEME.cell;
       ctx.fill();
       ctx.restore();
     }
   });
 
-const dotTexture = (radius: number): Texture =>
-  bake(radius, radius, (ctx) => {
-    const fade = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-    fade.addColorStop(0, 'rgba(255,255,255,1)');
-    fade.addColorStop(0.3, 'rgba(255,255,255,0.65)');
-    fade.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = fade;
-    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+/** The flame at the burning end of the ring, standing on (0,0). Its tip is 1.25 sizes above that. */
+const flameTexture = (size: number): Texture =>
+  bake(size * 1.3, size * 1.3, (ctx) => {
+    const tongue = (scale: number, fill: string): void => {
+      const s = size * scale;
+      ctx.beginPath();
+      ctx.moveTo(s * 0.08, -s * 1.12);
+      ctx.bezierCurveTo(s * 0.16, -s * 0.66, s * 0.58, -s * 0.5, s * 0.52, s * 0.02);
+      ctx.bezierCurveTo(s * 0.47, s * 0.5, -s * 0.47, s * 0.5, -s * 0.52, s * 0.02);
+      ctx.bezierCurveTo(-s * 0.55, -s * 0.34, -s * 0.24, -s * 0.44, s * 0.08, -s * 1.12);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+    };
+    tongue(1.12, THEME.shade);
+    tongue(0.94, THEME.ringUrgent);
+    tongue(0.56, THEME.gold);
   });
 
 const outlineTexture = (size: number): Texture =>
@@ -152,44 +139,36 @@ const outlineTexture = (size: number): Texture =>
     ctx.lineJoin = 'round';
     traceHex(ctx, 0, 0, size * 0.87);
     ctx.lineWidth = size * 0.17;
-    ctx.strokeStyle = 'rgba(168,92,0,0.3)';
+    ctx.strokeStyle = THEME.cellShade;
     ctx.stroke();
     ctx.lineWidth = size * 0.1;
     ctx.strokeStyle = '#ffffff';
     ctx.stroke();
   });
 
+/** Laid over every cell that would clear: thin enough that a tile underneath keeps its colour. */
 const clearTexture = (size: number): Texture =>
-  bake(size * 1.6, size * 1.6, (ctx, ratio) => {
-    // Bright in the middle and at the rim, thin between, so a tile underneath keeps its colour.
-    const core = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 0.9);
-    core.addColorStop(0, 'rgba(255,250,215,0.75)');
-    core.addColorStop(0.55, 'rgba(255,224,138,0.3)');
-    core.addColorStop(1, 'rgba(255,190,50,0.45)');
+  bake(size * 1.3, size * 1.3, (ctx) => {
     traceHex(ctx, 0, 0, size * 0.93);
-    ctx.fillStyle = core;
+    ctx.fillStyle = 'rgba(253,241,211,0.45)';
     ctx.fill();
-    ctx.shadowColor = THEME.glow;
-    ctx.shadowBlur = size * 0.6 * ratio;
-    ctx.lineWidth = size * 0.19;
-    ctx.strokeStyle = THEME.ringStart;
+    ctx.lineWidth = size * 0.2;
+    ctx.strokeStyle = THEME.ink;
     ctx.stroke();
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = size * 0.07;
-    ctx.strokeStyle = THEME.cream;
+    ctx.lineWidth = size * 0.11;
+    ctx.strokeStyle = THEME.gold;
     ctx.stroke();
   });
+
+const FLAME_SIZE = 0.85;
+const FLAME_SWELL = 1.15;
 
 /** The time frame around the plate. Redrawn only when the burning end has moved enough to see. */
 class TimeRing {
   readonly root = new Container();
-  private readonly glow = new Graphics();
   private readonly lit = new Graphics();
-  private readonly spark = new Container();
-  private readonly halo = new Sprite({ anchor: 0.5 });
-  private readonly core = new Sprite({ anchor: 0.5 });
+  private readonly flame = new Sprite({ anchor: 0.5 });
   private samples: Sample[] = [];
-  private gradient: FillGradient | null = null;
   private size = 0;
   private fraction = 1;
   private urgent = false;
@@ -198,31 +177,15 @@ class TimeRing {
   private breathing: gsap.core.Tween[] = [];
 
   constructor() {
-    this.spark.addChild(this.halo, this.core);
-    this.root.addChild(this.glow, this.lit, this.spark);
+    this.root.addChild(this.lit, this.flame);
   }
 
   resize(size: number): void {
     this.size = size;
     this.samples = outline(RING_HALF * size, roundAt(RING_HALF) * size);
-    // Only its graphics memory: the renderer may still hold the old colours for a frame.
-    this.gradient?.texture?.source.unload();
-    this.gradient = new FillGradient({
-      start: { x: 0, y: -FRAME_HALF * size },
-      end: { x: 0, y: FRAME_HALF * size },
-      textureSpace: 'global',
-      colorStops: [
-        { offset: 0, color: THEME.ringStart },
-        { offset: 1, color: THEME.ringEnd },
-      ],
-    });
-    const old = this.halo.texture;
-    const dot = dotTexture(size);
-    this.halo.texture = dot;
-    this.core.texture = dot;
+    const old = this.flame.texture;
+    this.flame.texture = flameTexture(size * FLAME_SIZE);
     if (old !== Texture.EMPTY) old.source.unload();
-    this.halo.setSize(size * 1.9);
-    this.core.setSize(size * 0.8);
     this.drawn = '';
     this.draw();
   }
@@ -244,15 +207,13 @@ class TimeRing {
   private breathe(): void {
     for (const tween of this.breathing) tween.kill();
     this.breathing = [];
-    this.glow.alpha = 1;
     this.lit.alpha = 1;
-    this.spark.scale.set(1);
+    this.flame.scale.set(1);
     if (!this.urgent || this.reduced) return;
     const loop = { duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: -1 };
     this.breathing = [
-      gsap.to(this.glow, { alpha: 0.2, ...loop }),
       gsap.to(this.lit, { alpha: 0.7, ...loop }),
-      gsap.to(this.spark.scale, { x: 0.7, y: 0.7, ...loop }),
+      gsap.to(this.flame.scale, { x: FLAME_SWELL, y: FLAME_SWELL, ...loop }),
     ];
   }
 
@@ -265,27 +226,20 @@ class TimeRing {
     const key = `${Math.round(burnt * 1.5)}|${this.urgent}`;
     if (key === this.drawn) return;
     this.drawn = key;
-    this.glow.clear();
     this.lit.clear();
     const rest = this.fraction > 0 ? tail(samples, burnt) : [];
     const end = rest[0];
-    this.spark.visible = end !== undefined && this.fraction < 1;
+    this.flame.visible = end !== undefined && this.fraction < 1;
     if (!end) return;
     const half = (RING_WIDTH / 2) * size;
-    const color = this.urgent ? THEME.ringUrgent : THEME.glow;
-    for (const [extra, alpha] of GLOW) {
-      const reach = half + (extra / 2) * size;
-      this.glow.poly(band(rest, reach, -reach)).fill({ color, alpha: this.urgent ? alpha * 1.8 : alpha });
-    }
-    const body = this.urgent ? THEME.ringUrgent : (this.gradient ?? THEME.ringStart);
-    this.lit.poly(band(rest, half, -half)).fill(body);
+    const color = this.urgent ? THEME.ringUrgent : THEME.ring;
+    this.lit.poly(band(rest, half, -half)).fill(color);
     // Rounds off the fixed end at the top.
     const top = samples[samples.length - 1] as Sample;
-    this.lit.circle(top.x, top.y, half).fill(body);
-    this.lit.poly(band(rest, half * 0.6, half * 0.05)).fill({ color: '#ffffff', alpha: 0.3 });
-    this.spark.position.set(end.x, end.y);
-    this.halo.tint = color;
-    this.core.tint = THEME.cream;
+    this.lit.circle(top.x, top.y, half).fill(color);
+    // In landscape the board nearly touches the top of the screen: the flame sinks to keep its tip.
+    const tip = 1.25 * FLAME_SIZE * size * (this.urgent ? FLAME_SWELL : 1);
+    this.flame.position.set(end.x, Math.max(end.y, tip - this.root.y));
   }
 }
 

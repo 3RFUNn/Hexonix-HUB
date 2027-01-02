@@ -2,8 +2,8 @@
 <resources>
     <!-- Android 12 and newer draw their own splash from the app icon on this colour. -->
     <style name="Theme.Combfall" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/sky_edge</item>
-        <item name="android:colorBackground">@color/sky_edge</item>
-        <item name="android:windowSplashScreenBackground">@color/sky_edge</item>
+        <item name="android:windowBackground">@color/table</item>
+        <item name="android:colorBackground">@color/table</item>
+        <item name="android:windowSplashScreenBackground">@color/table</item>
     </style>
 </resources>

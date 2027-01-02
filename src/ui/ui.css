@@ -3,7 +3,7 @@ body {
   margin: 0;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #07262a;
+  background: #1d4b47;
 }
 
 .ui {
@@ -73,12 +73,18 @@ dd {
 }
 
 .digits .digit {
-  width: 0.57em;
+  width: 0.61em;
 }
 
-/* Buttons */
+/* Buttons: tiles pulled wide, with the same pointed ends and the same side underneath. */
 
 .btn {
+  --point: 20px;
+  --deep: 6px;
+  --face: transparent;
+  --side: transparent;
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -86,7 +92,7 @@ dd {
   min-width: 44px;
   min-height: 44px;
   margin: 0;
-  padding: 0 20px;
+  padding: 0 28px;
   border: 0;
   background: none;
   color: inherit;
@@ -96,96 +102,130 @@ dd {
   outline: none;
   cursor: pointer;
   touch-action: manipulation;
-  transition:
-    transform 0.08s,
-    box-shadow 0.08s,
-    filter 0.15s,
-    background-color 0.15s;
+}
+
+/* The shapes are on their own layers, so that they do not cut off the focus ring. */
+.btn::before,
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--face);
+  clip-path: polygon(
+    var(--point) 0,
+    calc(100% - var(--point)) 0,
+    100% 50%,
+    calc(100% - var(--point)) 100%,
+    var(--point) 100%,
+    0 50%
+  );
+}
+
+.btn::before {
+  z-index: -2;
+  background: var(--side);
+  transform: translateY(var(--deep));
 }
 
 .btn:active {
-  transform: translateY(3px);
+  transform: translateY(var(--deep));
+}
+
+.btn:active::before {
+  transform: none;
 }
 
 .primary {
+  --point: clamp(17px, 4.6vmin, 24px);
+  --face: var(--tile0-base);
+  --side: var(--tile0-dark);
+  --deep: 7px;
+  margin-bottom: 7px;
   width: min(280px, 100%);
   height: clamp(58px, 16vmin, 82px);
-  border-radius: 999px;
-  background: linear-gradient(#ffd060, var(--tile0-base));
-  box-shadow:
-    0 6px 0 var(--tile0-dark),
-    0 12px 26px rgb(0 0 0 / 35%),
-    inset 0 2px 0 rgb(255 255 255 / 45%);
   color: var(--ink);
   font-size: clamp(30px, 8.5vmin, 42px);
 }
 
-.primary:active {
-  box-shadow:
-    0 3px 0 var(--tile0-dark),
-    0 6px 14px rgb(0 0 0 / 35%),
-    inset 0 2px 0 rgb(255 255 255 / 45%);
-}
-
 .secondary {
-  border: 2px solid rgb(255 243 208 / 28%);
-  border-radius: 999px;
-  background-color: rgb(255 243 208 / 8%);
+  --point: 15px;
+  --face: var(--raised);
+  --side: var(--shade);
+  --deep: 5px;
 }
 
 .quiet {
-  border-radius: 999px;
-  color: var(--amber);
+  --deep: 2px;
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 
 .switches {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   justify-content: center;
 }
 
+/* Hexagons, like the turn buttons beside the board. */
+.switch,
+.hud-pause {
+  --face: var(--raised);
+  --side: var(--shade);
+  --deep: 5px;
+}
+
+.switch::before,
+.switch::after,
+.hud-pause::before,
+.hud-pause::after {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
 .switch {
-  position: relative;
-  width: 52px;
-  height: 52px;
-  padding: 13px;
-  border: 2px solid rgb(255 224 138 / 55%);
-  border-radius: 50%;
-  background-color: rgb(255 243 208 / 12%);
+  width: 50px;
+  height: 56px;
+  padding: 0;
 }
 
 .switch .icon {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .switch[aria-pressed="false"] {
-  border-color: rgb(207 227 210 / 22%);
-  background-color: transparent;
-  color: rgb(207 227 210 / 50%);
+  --face: var(--recess);
+  --deep: 0px;
+  color: #7fa195;
 }
 
-.switch[aria-pressed="false"]::after {
+.switch[aria-pressed="false"] .icon::after {
   content: "";
   position: absolute;
   top: 50%;
-  left: 9px;
-  right: 9px;
-  height: 3px;
-  margin-top: -1.5px;
-  border-radius: 2px;
-  background: var(--cream);
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin: -2px 0 0 -18px;
+  background: var(--tile1-base);
   transform: rotate(-45deg);
 }
 
 @media (hover: hover) {
-  .btn:hover {
-    filter: brightness(1.08);
+  .primary:hover {
+    --face: var(--tile0-light);
   }
 
   .secondary:hover,
+  .hud-pause:hover,
+  .switch[aria-pressed="true"]:hover {
+    --face: #3a7d75;
+  }
+
   .quiet:hover {
-    background-color: rgb(255 243 208 / 14%);
+    color: var(--cream);
   }
 }
 
@@ -203,7 +243,7 @@ dd {
   font-family: var(--font-display);
   line-height: 1;
   white-space: nowrap;
-  text-shadow: 0 3px 0 rgb(0 0 0 / 28%);
+  text-shadow: 0 3px 0 var(--shade);
 }
 
 .hud-score {
@@ -212,7 +252,7 @@ dd {
 
 .hud-time {
   justify-content: flex-end;
-  color: var(--amber);
+  color: var(--gold);
   font-size: var(--time-size);
 }
 
@@ -234,10 +274,7 @@ dd {
 }
 
 .hud-time.is-urgent {
-  color: #ffe3d6;
-  text-shadow:
-    0 2px 0 #8e1f10,
-    0 0 0.35em #c93a22;
+  color: #ff9a7d;
   animation: pulse 1s ease-in-out infinite;
   transform-origin: right center;
 }
@@ -253,9 +290,7 @@ dd {
 
 .hud-pause {
   padding: 0;
-  border-radius: 14px;
   color: var(--cream);
-  background-color: rgb(255 243 208 / 10%);
   pointer-events: auto;
 }
 
@@ -264,14 +299,13 @@ dd {
 }
 
 .hud-pause .icon {
-  width: 56%;
-  height: 56%;
+  width: 46%;
+  height: 46%;
 }
 
 @keyframes pulse {
   50% {
     transform: scale(1.07);
-    opacity: 0.78;
   }
 }
 
@@ -316,12 +350,12 @@ dd {
 }
 
 .heading {
-  color: var(--gold);
+  color: var(--cream);
   font-family: var(--font-display);
   font-size: clamp(40px, 9vmin, 76px);
   font-weight: 400;
   line-height: 1.1;
-  text-shadow: 0 4px 0 rgb(0 0 0 / 30%);
+  text-shadow: 0 4px 0 var(--shade);
 }
 
 /* The board must not be readable, or pausing would buy thinking time. */
@@ -333,7 +367,7 @@ dd {
 
 .screen-pause,
 .screen-help {
-  background: radial-gradient(circle at 50% 40%, #17595a, #07262a 80%);
+  background: var(--page);
 }
 
 /* Title */
@@ -379,7 +413,6 @@ dd {
   width: var(--tile);
   height: calc(var(--tile) * 1.23);
   margin: 0 calc(var(--tile) * 0.015);
-  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 35%));
 }
 
 .logo-tile:nth-child(even) {
@@ -395,16 +428,16 @@ dd {
   position: absolute;
   top: 0;
   right: 0;
-  bottom: calc(var(--tile) * 0.06);
+  bottom: calc(var(--tile) * 0.1);
   left: 0;
   display: grid;
   place-items: center;
   font-family: var(--font-display);
-  color: #fff;
-  font-size: calc(var(--tile) * 0.62);
+  color: var(--cream);
+  font-size: calc(var(--tile) * 0.66);
   font-weight: 400;
   line-height: 1;
-  text-shadow: 0 2px 0 rgb(0 0 0 / 22%);
+  text-shadow: 0 0.06em 0 rgb(46 26 12 / 60%);
 }
 
 .tagline {
@@ -438,32 +471,8 @@ dd {
   height: 86%;
 }
 
-.screen-title.is-open .logo-tile,
-.screen-title.is-open .piece {
-  animation: float 3.6s ease-in-out infinite alternate;
-  animation-delay: calc(var(--i, 0) * -0.47s);
-}
-
-.screen-title.is-open .piece:nth-child(2) {
-  animation-delay: -1.3s;
-}
-
-.screen-title.is-open .piece:nth-child(3) {
-  animation-delay: -2.4s;
-}
-
-@keyframes float {
-  from {
-    transform: translateY(-3px);
-  }
-
-  to {
-    transform: translateY(3px);
-  }
-}
-
 .best {
-  color: var(--amber);
+  color: var(--gold);
   font-family: var(--font-display);
   font-size: clamp(22px, 3.4vmin, 30px);
   line-height: 1.1;
@@ -482,7 +491,7 @@ dd {
   gap: 12px;
   width: min(460px, 100%);
   min-height: 0;
-  /* Lalezar reaches below its line: without this the last line makes the box scroll. */
+  /* The display font reaches below its line: without this the last line makes the box scroll. */
   padding-bottom: 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -491,7 +500,6 @@ dd {
 
 .steps {
   display: grid;
-  gap: 10px;
   list-style: none;
 }
 
@@ -499,11 +507,13 @@ dd {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 14px;
-  border-radius: 20px;
-  background: rgb(255 243 208 / 8%);
-  font-size: clamp(14px, 2.1vmin, 18px);
+  padding: 14px 4px;
+  font-size: clamp(15px, 2.1vmin, 18px);
   text-align: left;
+}
+
+.step + .step {
+  border-top: 3px solid var(--recess);
 }
 
 .step-art {
@@ -522,7 +532,7 @@ dd {
 }
 
 .help-time {
-  color: var(--amber);
+  color: var(--gold);
   font-family: var(--font-display);
   font-size: clamp(22px, 3.4vmin, 28px);
 }
@@ -530,7 +540,7 @@ dd {
 /* Countdown */
 
 .screen-countdown {
-  background: rgb(7 38 42 / 55%);
+  background: rgb(16 44 42 / 62%);
 }
 
 /* No size of its own: the digit is centred on this point. */
@@ -551,9 +561,7 @@ dd {
   font-family: var(--font-display);
   font-size: min(44vmin, 300px);
   line-height: 1;
-  text-shadow:
-    0 0.05em 0 var(--tile0-dark),
-    0 0 0.35em rgb(255 176 40 / 70%);
+  text-shadow: 0 0.06em 0 var(--tile0-dark);
   animation: pop 0.35s cubic-bezier(0.2, 1.7, 0.4, 1) both;
 }
 
@@ -574,8 +582,9 @@ dd {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
   width: 100%;
+  margin-bottom: 6px;
 }
 
 .pause-more .btn {
@@ -587,8 +596,6 @@ dd {
 
 .screen-over {
   gap: clamp(16px, 3.6vh, 44px);
-  /* Light, so that the confetti of a new best shows behind the text. */
-  background: radial-gradient(circle at 50% 35%, rgb(7 38 42 / 30%), rgb(7 38 42 / 55%) 80%);
 }
 
 .over-result,
@@ -616,25 +623,26 @@ dd {
 .final {
   --final: min(26vw, 13vh, 132px);
   font-family: var(--font-display);
-  /* A digit is 0.57em wide: long scores get smaller instead of leaving the screen. */
-  font-size: min(var(--final), calc(150vw / var(--chars, 6)));
+  /* A digit is 0.61em wide: long scores get smaller instead of leaving the screen. */
+  font-size: min(var(--final), calc(130vw / var(--chars, 6)));
   line-height: 1.05;
-  text-shadow: 0 5px 0 rgb(0 0 0 / 28%);
+  text-shadow: 0 5px 0 var(--shade);
 }
 
 .badge {
-  padding: 8px 28px 6px;
-  border-radius: 999px;
-  color: var(--amber);
+  padding: 7px 30px;
+  color: var(--gold);
   font-family: var(--font-display);
   font-size: clamp(22px, 3.4vmin, 28px);
   line-height: 1.15;
 }
 
+/* A paper ribbon, stuck on a little crooked. */
 .badge.is-new {
-  background: var(--tile2-base);
-  box-shadow: 0 4px 0 var(--tile2-dark);
-  color: #fff;
+  background: var(--tile1-base);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%, 13px 50%);
+  color: var(--cream);
+  transform: rotate(-3deg);
 }
 
 .stats {
@@ -674,13 +682,15 @@ dd {
   position: absolute;
   top: 0;
   right: 0;
-  bottom: calc(var(--stat) * 0.06);
+  bottom: calc(var(--stat) * 0.1);
   left: 0;
   display: grid;
   place-items: center;
   font-family: var(--font-display);
-  font-size: calc(var(--stat) * 0.4);
+  color: var(--cream);
+  font-size: calc(var(--stat) * 0.44);
   font-weight: 400;
+  text-shadow: 0 0.07em 0 rgb(46 26 12 / 60%);
 }
 
 /* Wide screens: the name in one row. */
@@ -790,6 +800,10 @@ dd {
     text-align: center;
   }
 
+  .step + .step {
+    border-top: 0;
+  }
+
   .step-art {
     height: 44px;
   }
@@ -823,7 +837,7 @@ dd {
 
   .final {
     --final: min(12vw, 22vh);
-    font-size: min(var(--final), calc(75vw / var(--chars, 6)));
+    font-size: min(var(--final), calc(65vw / var(--chars, 6)));
   }
 
   .stats {
@@ -849,9 +863,7 @@ dd {
   }
 
   .hud-time.is-urgent,
-  .count,
-  .screen-title.is-open .logo-tile,
-  .screen-title.is-open .piece {
+  .count {
     animation: none;
   }
 }

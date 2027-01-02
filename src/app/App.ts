@@ -371,7 +371,6 @@ export class App {
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const applyMotion = (): void => {
-      this.background.setReducedMotion(motion.matches);
       this.board.setReducedMotion(motion.matches);
       this.effects.setReducedMotion(motion.matches);
     };

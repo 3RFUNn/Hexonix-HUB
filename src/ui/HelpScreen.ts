@@ -6,8 +6,8 @@ import { type ScreenView, screenRoot } from './screen';
 /** The same arrow as on the rotate buttons. */
 const ARROW = {
   shapes:
-    '<path d="M334 154A56 56 0 1 1 310 93" fill="none" stroke="#fff3d0" stroke-width="19" stroke-linecap="round"/>' +
-    '<path d="M343 113L323 62L287 118Z" fill="#fff3d0"/>',
+    '<path d="M334 154A56 56 0 1 1 310 93" fill="none" stroke="#fdf1d3" stroke-width="19"/>' +
+    '<path d="M343 113L323 62L287 118Z" fill="#fdf1d3"/>',
   right: 90,
 };
 

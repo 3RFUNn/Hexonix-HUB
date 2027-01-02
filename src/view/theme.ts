@@ -16,25 +16,29 @@ export const TILE_COLORS: Readonly<Record<ColorId, TilePalette>> = {
 };
 
 export const THEME = {
-  skyCenter: '#17595a',
-  skyMid: '#0e3d40',
-  skyEdge: '#07262a',
-  page: '#07262a',
-  board: '#f7e6bd',
-  cell: '#ecd39b',
-  cellShade: '#d9b873',
-  glow: '#ffb028',
-  ringStart: '#ffc043',
-  ringEnd: '#ff9d1f',
-  ringEmpty: '#0a2f32',
-  ringUrgent: '#ff5a3c',
-  cream: '#fff3d0',
-  gold: '#ffe08a',
-  amber: '#ffd98a',
-  mist: '#cfe3d2',
-  ink: '#4a2500',
+  /** The table everything lies on. Also in page.css, index.html, colors.xml and main.go. */
+  page: '#1d4b47',
+  /** The comb pattern on the table. */
+  comb: '#1a4440',
+  /** Cut into the table: the trays. */
+  recess: '#163936',
+  /** Hard shadows and the sides of buttons. */
+  shade: '#102c2a',
+  /** Buttons that are not the main one. */
+  raised: '#2f6b64',
+  board: '#f4e4bc',
+  boardEdge: '#cdb079',
+  cell: '#e5cf9a',
+  cellShade: '#c8aa6c',
+  ring: '#f0a91f',
+  ringEmpty: '#102c2a',
+  ringUrgent: '#e2502f',
+  cream: '#fdf1d3',
+  gold: '#ffcf5c',
+  mist: '#bcd3c6',
+  ink: '#2e1a0c',
 } as const;
 
-/** Lalezar for the title, numbers and buttons; Vazirmatn for sentences. */
-export const FONT_DISPLAY = 'Lalezar';
-export const FONT_TEXT = 'Vazirmatn Variable';
+/** Lilita One for the title, numbers and buttons; Andika for sentences. */
+export const FONT_DISPLAY = 'Lilita One';
+export const FONT_TEXT = 'Andika';
