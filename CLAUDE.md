@@ -1,6 +1,6 @@
 # Combfall
 
-Browser hex puzzle (TypeScript, PixiJS 8, GSAP, Vite). One build, `dist/index.html`, is also what the Android and Windows apps contain.
+Browser hex puzzle (TypeScript, PixiJS 8, GSAP, Vite). One build, `dist/index.html`, is also what the Android and Windows apps contain. Every change to `main` goes live at https://3rfunn.github.io/CombFall/.
 
 ## Commands
 
