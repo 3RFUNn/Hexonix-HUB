@@ -21,3 +21,4 @@ Browser hex puzzle (TypeScript, PixiJS 8, GSAP, Vite). One build, `dist/index.ht
 - `window.combfallBack()` is the Android back button. It must return a plain `true` or `false`.
 - `?seed=7&time=20` and `window.combfallApp` exist only on the development server.
 - Never commit signing keys, `dist/`, `out/` or `dev/`.
+- Commits and pull requests carry no attribution lines: no co-authors, no tool names, no session links.
