@@ -1,4 +1,4 @@
-import { el } from './dom';
+import { el, setText } from './dom';
 import { type ScreenView, screenRoot } from './screen';
 
 type Step = 3 | 2 | 1 | 0;
@@ -13,11 +13,14 @@ const STEPS: readonly { value: Step; ms: number }[] = [
 export class CountdownScreen implements ScreenView {
   readonly root = screenRoot('countdown', 'Get ready');
   readonly main = null;
+  /** Over the middle of the board. */
+  private readonly spot = el('div', 'count-spot');
   private resolve: ((finished: boolean) => void) | null = null;
   private timer = 0;
 
   constructor() {
     this.root.setAttribute('aria-live', 'assertive');
+    this.root.append(this.spot);
   }
 
   /** `onFinished` runs before the promise settles, and only when nothing interrupted. */
@@ -33,7 +36,9 @@ export class CountdownScreen implements ScreenView {
           resolve(true);
           return;
         }
-        this.root.replaceChildren(
+        // A new element each time, so that its animation starts again.
+        setText(this.spot, '');
+        this.spot.append(
           el('p', step.value === 0 ? 'count go' : 'count', step.value === 0 ? 'Go' : String(step.value)),
         );
         onStep(step.value);

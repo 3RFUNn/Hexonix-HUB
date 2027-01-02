@@ -32,8 +32,8 @@ export interface Layout {
   readonly traySize: number;
   readonly trays: readonly [TrayLayout, TrayLayout, TrayLayout];
   readonly hud: { readonly score: Rect; readonly time: Rect; readonly pause: Rect; readonly streak: Rect };
-  /** Centre of the big combo text, clear of the HUD. */
-  readonly banner: Point;
+  /** Centre and letter size of the big combo text, clear of the HUD. */
+  readonly banner: Point & { readonly size: number };
 }
 
 /** Board plus frame, in cell radii. */
@@ -46,6 +46,9 @@ const PIECE_WIDTH = 4 * SQRT3 + 0.5;
 const PIECE_HEIGHT = 4 * 1.5 + 2;
 
 const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
+
+const bannerSize = (width: number, hexSize: number): number =>
+  clamp(Math.min(width * 0.145, hexSize * 2.8), 32, 88);
 
 export const computeLayout = (width: number, height: number, safe: Insets): Layout => {
   const left = safe.left;
@@ -95,6 +98,8 @@ const portrait = (width: number, height: number, left: number, top: number, w: n
   const hudWidth = w - 32;
   const pause = Math.max(44, hudHeight * 0.7);
   const hudY = top + 6;
+  const streak = { x: hudX, y: top + hudHeight, width: hudWidth, height: Math.max(18, bannerBand * 0.6) };
+  const letters = bannerSize(width, hexSize);
   return {
     width,
     height,
@@ -112,9 +117,14 @@ const portrait = (width: number, height: number, left: number, top: number, w: n
         width: pause,
         height: pause,
       },
-      streak: { x: hudX, y: top + hudHeight, width: hudWidth, height: Math.max(18, bannerBand * 0.6) },
+      streak,
     },
-    banner: { x: left + w / 2, y: boardY - boardHeight * 0.5 - bannerBand * 0.1 },
+    banner: {
+      x: left + w / 2,
+      // Short phones have no room between streak and board: there the text reaches over the top row.
+      y: Math.max(boardY - boardHeight * 0.5 - bannerBand * 0.1, streak.y + streak.height + letters * 0.6),
+      size: letters,
+    },
   };
 };
 
@@ -178,6 +188,6 @@ const landscape = (
       streak: { x: hudX, y: boardTop + 4 + line * 2, width: hudWidth, height: Math.max(20, line * 0.6) },
       pause: { x: hudX, y: top + h / 2 + (BOARD_HEIGHT * hexSize) / 2 - 52, width: 48, height: 48 },
     },
-    banner: { x: boardX, y: boardTop + hexSize * 1.9 },
+    banner: { x: boardX, y: boardTop + hexSize * 1.9, size: bannerSize(width, hexSize) },
   };
 };

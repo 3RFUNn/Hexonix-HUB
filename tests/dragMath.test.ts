@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CELLS, cellToPoint, rotateClockwise, SQRT3 } from '../src/core/hex';
 import { SHAPE_IDS, SHAPES } from '../src/core/shapes';
 import type { Cell } from '../src/core/types';
-import { findAnchor, liftAt, pieceCenter, turnPoint } from '../src/view/dragMath';
+import { findAnchor, isDrag, liftAt, pieceCenter, turnPoint } from '../src/view/dragMath';
 
 const SIZE = 30;
 
@@ -68,6 +68,20 @@ describe('turnPoint', () => {
       expect(turned.x).toBeCloseTo(expected.x);
       expect(turned.y).toBeCloseTo(expected.y);
     }
+  });
+});
+
+describe('isDrag', () => {
+  const from = { x: 100, y: 100 };
+
+  it('takes a finger that slips during a tap for a tap', () => {
+    expect(isDrag(from, { x: 112, y: 104 }, false)).toBe(false);
+    expect(isDrag(from, { x: 100, y: 116 }, false)).toBe(true);
+  });
+
+  it('needs less travel from a mouse, which does not slip', () => {
+    expect(isDrag(from, { x: 105, y: 100 }, true)).toBe(false);
+    expect(isDrag(from, { x: 108, y: 100 }, true)).toBe(true);
   });
 });
 

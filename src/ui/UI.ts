@@ -14,10 +14,13 @@ import { Switches } from './Switches';
 import type { ScreenView } from './screen';
 import { TitleScreen } from './TitleScreen';
 
+/** The second tap of a double tap must not press what the next screen puts under the finger. */
+const ARM_MS = 400;
 const FOCUS_KEYS = new Set(['Tab', 'Enter', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
 export class UI implements IUI {
   private current: Screen = 'game';
+  private armedAt = 0;
   private readonly hud: Hud;
   private readonly title: TitleScreen;
   private readonly help: HelpScreen;
@@ -27,7 +30,10 @@ export class UI implements IUI {
   private readonly switches: readonly Switches[];
   private readonly views: Partial<Record<Screen, ScreenView>>;
 
-  constructor(host: HTMLElement, hooks: UIHooks) {
+  constructor(
+    private readonly host: HTMLElement,
+    hooks: UIHooks,
+  ) {
     host.classList.add('ui');
     applyTheme(host);
     const switches = (): Switches =>
@@ -65,6 +71,14 @@ export class UI implements IUI {
       if (FOCUS_KEYS.has(event.key)) host.dataset.keys = '';
     });
     window.addEventListener('pointerdown', () => delete host.dataset.keys, true);
+    host.addEventListener(
+      'click',
+      (event) => {
+        // The time of the touch itself: on a busy phone it is handled later.
+        if (event.timeStamp < this.armedAt) event.stopPropagation();
+      },
+      true,
+    );
   }
 
   get screen(): Screen {
@@ -73,6 +87,8 @@ export class UI implements IUI {
 
   setLayout(layout: Layout): void {
     this.hud.setLayout(layout);
+    this.host.style.setProperty('--board-x', `${layout.board.x}px`);
+    this.host.style.setProperty('--board-y', `${layout.board.y}px`);
   }
 
   show(screen: Exclude<Screen, 'over' | 'countdown'>): void {
@@ -116,6 +132,7 @@ export class UI implements IUI {
 
   private open(screen: Screen): void {
     this.current = screen;
+    this.armedAt = performance.now() + ARM_MS;
     for (const [name, view] of Object.entries(this.views)) {
       const isOpen = name === screen;
       view.root.classList.toggle('is-open', isOpen);

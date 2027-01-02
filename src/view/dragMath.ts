@@ -33,6 +33,13 @@ export const findAnchor = (
   return best;
 };
 
+/** Travel before a press counts as a drag, so a tap never places a piece. Fingers slip more than a mouse. */
+const TOUCH_SLOP = 14;
+const MOUSE_SLOP = 6;
+
+export const isDrag = (press: Point, now: Point, mouse: boolean): boolean =>
+  Math.hypot(now.x - press.x, now.y - press.y) > (mouse ? MOUSE_SLOP : TOUCH_SLOP);
+
 /** Turns a screen point around (0,0); positive angles are clockwise on screen. */
 export const turnPoint = ({ x, y }: Point, angle: number): Point => {
   const cos = Math.cos(angle);

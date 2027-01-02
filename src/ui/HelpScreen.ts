@@ -3,11 +3,12 @@ import { button, el } from './dom';
 import { type ArtCell, clusterArt } from './hexArt';
 import { type ScreenView, screenRoot } from './screen';
 
+/** The same arrow as on the rotate buttons. */
 const ARROW = {
   shapes:
-    '<g fill="none" stroke="#fff3d0" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M262-60a75 75 0 1 1-20 100"/><path d="M228 2l14 40 40-14"/></g>',
-  right: 130,
+    '<path d="M334 154A56 56 0 1 1 310 93" fill="none" stroke="#fff3d0" stroke-width="19" stroke-linecap="round"/>' +
+    '<path d="M343 113L323 62L287 118Z" fill="#fff3d0"/>',
+  right: 90,
 };
 
 const STEPS: readonly { art: readonly ArtCell[]; extra?: typeof ARROW; text: string }[] = [
@@ -25,12 +26,12 @@ const STEPS: readonly { art: readonly ArtCell[]; extra?: typeof ARROW; text: str
       { q: 0, r: -1 },
       { q: 1, r: -1 },
       { q: -1, r: 0, color: 3 },
-      { q: 0, r: 0, color: 3 },
-      { q: 1, r: 0, color: 3 },
+      { q: 0, r: 0, color: 1 },
+      { q: 1, r: 0, color: 2 },
       { q: -1, r: 1 },
       { q: 0, r: 1 },
     ],
-    text: 'Fill a whole line in any direction to clear it.',
+    text: 'Fill a whole line in any direction to clear it. Colours do not matter.',
   },
   {
     art: [
@@ -38,7 +39,7 @@ const STEPS: readonly { art: readonly ArtCell[]; extra?: typeof ARROW; text: str
       { q: 1, r: 0, color: 0, label: '3×' },
       { q: 2, r: 0, color: 1, label: '5×' },
     ],
-    text: 'Clear again on your next move for more points and 2× to 5× tiles. Clear several lines at once to multiply them.',
+    text: 'After a clear, the new piece in that tray counts 2× when its tiles are cleared, and up to 5× if you clear move after move. Several lines at once multiply too.',
   },
 ];
 

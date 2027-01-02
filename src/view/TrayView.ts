@@ -3,7 +3,7 @@ import { Circle, Container, type FederatedPointerEvent, Graphics, Rectangle, Spr
 import type { ITrayView, TrayHooks } from '../contracts';
 import { cellToPoint, rotateClockwise } from '../core/hex';
 import type { Cell, Piece, SlotIndex, TraySlot } from '../core/types';
-import { findAnchor, liftAt, pieceCenter, turnPoint } from './dragMath';
+import { findAnchor, isDrag, liftAt, pieceCenter, turnPoint } from './dragMath';
 import type { Layout, Point } from './layout';
 import { THEME } from './theme';
 import { TileNode, tileGlowTexture } from './tiles';
@@ -15,8 +15,6 @@ const DIMMED = 0.55;
 const GROW_SECONDS = 0.12;
 const RETURN_SECONDS = 0.22;
 const TURN_SECONDS = 0.16;
-/** Finger travel before a press counts as a drag, so a tap never places a piece. */
-const SLOP = 6;
 
 /** One target at a time: GSAP spares a tween not yet started when handed more targets than it has. */
 const killTweens = (...targets: object[]): void => {
@@ -429,7 +427,8 @@ export class TrayView implements ITrayView {
     const tray = this.tray(slot);
     const layout = this.layout;
     const mouse = event.pointerType === 'mouse';
-    if (this.drag || event.button !== 0 || (!mouse && !event.isPrimary)) return;
+    // Any finger may pick up: another one may be resting on the screen.
+    if (this.drag || event.button !== 0) return;
     if (!layout || !tray.content || !this.usable()) return;
 
     const piece = tray.content.current;
@@ -521,7 +520,7 @@ export class TrayView implements ITrayView {
       return;
     }
     drag.pointer = { x: event.global.x, y: event.global.y };
-    drag.moved ||= Math.hypot(drag.pointer.x - drag.press.x, drag.pointer.y - drag.press.y) > SLOP;
+    drag.moved ||= isDrag(drag.press, drag.pointer, drag.mouse);
     this.follow(drag);
     this.aim(drag);
   }

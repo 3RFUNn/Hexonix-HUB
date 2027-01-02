@@ -192,6 +192,7 @@ class TimeRing {
   private size = 0;
   private fraction = 1;
   private urgent = false;
+  private reduced = false;
   private drawn = '';
   private breathing: gsap.core.Tween[] = [];
 
@@ -234,13 +235,18 @@ class TimeRing {
     this.draw();
   }
 
+  setReducedMotion(on: boolean): void {
+    this.reduced = on;
+    this.breathe();
+  }
+
   private breathe(): void {
     for (const tween of this.breathing) tween.kill();
     this.breathing = [];
     this.glow.alpha = 1;
     this.lit.alpha = 1;
     this.spark.scale.set(1);
-    if (!this.urgent) return;
+    if (!this.urgent || this.reduced) return;
     const loop = { duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: -1 };
     this.breathing = [
       gsap.to(this.glow, { alpha: 0.2, ...loop }),
@@ -365,6 +371,10 @@ export class BoardView implements IBoardView {
 
   setTime(fraction: number, urgent: boolean): void {
     this.ring.set(fraction, urgent);
+  }
+
+  setReducedMotion(on: boolean): void {
+    this.ring.setReducedMotion(on);
   }
 
   cellPosition(cell: CellIndex): Point {

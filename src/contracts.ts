@@ -66,6 +66,8 @@ export interface IBoardView {
   setGhost(ghost: { cells: readonly CellIndex[]; color: ColorId; clears: readonly CellIndex[] } | null): void;
   /** The burning ring around the board. `fraction` is 1 at the start, 0 at the end. */
   setTime(fraction: number, urgent: boolean): void;
+  /** Stops the ring's pulse in the last seconds. */
+  setReducedMotion(on: boolean): void;
   /** Centre of a cell in stage coordinates. */
   cellPosition(cell: CellIndex): Point;
 }
@@ -113,7 +115,7 @@ export interface IEffects {
   readonly root: Container;
   setLayout(layout: Layout): void;
   setReducedMotion(on: boolean): void;
-  /** Small puff and "+5". */
+  /** Small puff and "+5". No text for 0 points: a clear shows its own. */
   placed(at: readonly Point[], color: ColorId, points: number): void;
   /** Flash, honey burst, points and, for 2 or more lines, the combo text. Destroys the tiles when done. */
   cleared(result: ClearResult, tiles: readonly DetachedTile[], streak: number): void;

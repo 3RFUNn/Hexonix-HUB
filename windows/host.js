@@ -20,4 +20,18 @@
     },
     true,
   );
+
+  // WebView2 does not tell the page that its window was minimised, and the game pauses on that event.
+  const pageHidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden').get;
+  let minimised = false;
+  Object.defineProperty(document, 'hidden', {
+    configurable: true,
+    get: () => minimised || pageHidden.call(document),
+  });
+  setInterval(async () => {
+    const now = await window.runtime.WindowIsMinimised();
+    if (now === minimised) return;
+    minimised = now;
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, 250);
 })();

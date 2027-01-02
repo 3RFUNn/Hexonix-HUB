@@ -16,7 +16,7 @@ Everything in it is our own: the pieces, the artwork (drawn by code), the sounds
 | Input | Action |
 | --- | --- |
 | Drag | Pick up and place a piece |
-| Arrow button, or tap a piece | Turn it |
+| Arrow button | Turn the piece above it or beside it |
 | Right click, or `R` while dragging | Turn the held piece |
 | `Esc` or `P` | Pause |
 
@@ -26,7 +26,7 @@ Each build is one file with the whole game inside:
 
 | File | How to use it |
 | --- | --- |
-| `Combfall.html` | Open it in a browser (Chrome or Edge 83, Firefox 100, Safari 15 or newer) |
+| `Combfall.html` | Open it in a browser (Chrome or Edge 84, Firefox 100, Safari 15 or newer) |
 | `Combfall.apk` | Install it on Android 8 or newer. Android asks you to allow installs from this source |
 | `Combfall.exe` | Run it on Windows 10 or 11. It is not code-signed, so Windows may show a warning: "More info", then "Run anyway" |
 
@@ -44,7 +44,7 @@ npm run build    # writes dist/index.html, the whole game in one file
 
 The apps wrap that one file, so run `npm run build` first:
 
-- **Android:** `scripts/build-android.sh` writes `out/Combfall.apk`. It needs Java 21 and an Android SDK in `ANDROID_HOME`. Set `COMBFALL_KEYSTORE` and `COMBFALL_KEYSTORE_PASSWORD` to sign a release. Always use the same key, or phones refuse the update. The key never belongs in this repo.
+- **Android:** `scripts/build-android.sh` writes `out/Combfall.apk`. It needs Java 21 and an Android SDK in `ANDROID_HOME`. Set `COMBFALL_KEYSTORE` and `COMBFALL_KEYSTORE_PASSWORD` to sign a release. The key's alias must be `combfall`, and its password the same as the keystore's. Always use the same key, or phones refuse the update. The key never belongs in this repo.
 - **Windows:** `scripts/build-windows.sh` writes `out/Combfall.exe`. It needs Go 1.27 and works on any system.
 
 ## How it is put together
@@ -60,4 +60,4 @@ The apps wrap that one file, so run `npm run build` first:
 | `android`, `windows` | The app shells |
 | `scripts/play` | Plays the real game in a browser to test it |
 
-The design is described in [docs/superpowers/specs](docs/superpowers/specs/2027-01-01-combfall-design.md). The fonts are Lalezar and Vazirmatn, both under the SIL Open Font License.
+The design is described in [docs/superpowers/specs](docs/superpowers/specs/2027-01-01-combfall-design.md). The fonts are Lalezar and Vazirmatn, both under the SIL Open Font License. The licences of everything inside are at the end of the built `index.html`.

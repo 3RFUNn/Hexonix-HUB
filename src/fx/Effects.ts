@@ -59,7 +59,7 @@ export class Effects implements IEffects {
     if (at.length === 0) return;
     const brush = this.brush();
     for (const point of at) puff(brush, point, color);
-    this.actors.add(smallScore(this.texts, middle(at), points, this.motion()));
+    if (points > 0) this.actors.add(smallScore(this.texts, middle(at), points, this.motion()));
   }
 
   cleared(result: ClearResult, tiles: readonly DetachedTile[], streak: number): void {

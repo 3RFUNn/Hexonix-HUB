@@ -1,3 +1,4 @@
+import { gsap } from 'gsap';
 import { Application, Container } from 'pixi.js';
 import { AudioEngine } from '../audio/AudioEngine';
 import type { IAudio, IBoardView, IEffects, ITrayView, IUI, SoundName } from '../contracts';
@@ -38,6 +39,8 @@ export class App {
   private readonly pixi = new Application();
   /** Everything that belongs to a round; hidden behind the title. */
   private readonly world = new Container();
+  /** Board and trays. Fades out under the end screen, so that only the celebration shows behind it. */
+  private readonly table = new Container();
   private readonly background = new Background();
   private readonly board: IBoardView = new BoardView();
   private readonly effects: IEffects = new Effects();
@@ -48,6 +51,8 @@ export class App {
   private game: Game;
   private settings: Settings = loadSettings();
   private best = loadBest();
+  /** Also kept here: storage can be refused. */
+  private helpSeen = loadHelpSeen();
   /** Goes up whenever a round starts or is left; anything delayed checks it before acting. */
   private round = 0;
   private helpReturn: HelpReturn = 'title';
@@ -98,7 +103,8 @@ export class App {
       }),
     ]);
     this.gameHost.append(this.pixi.canvas);
-    this.world.addChild(this.board.root, this.trays.root, this.effects.root, this.trays.dragLayer);
+    this.table.addChild(this.board.root, this.trays.root);
+    this.world.addChild(this.table, this.effects.root, this.trays.dragLayer);
     this.pixi.stage.addChild(this.background.root, this.world);
 
     this.applySettings();
@@ -117,7 +123,7 @@ export class App {
   }
 
   private pressPlay(): void {
-    if (loadHelpSeen()) this.startRound();
+    if (this.helpSeen) this.startRound();
     else this.showHelp('round');
   }
 
@@ -154,6 +160,8 @@ export class App {
     this.trays.setEnabled(false);
     this.board.setGhost(null);
     this.effects.reset();
+    gsap.killTweensOf(this.table);
+    this.table.alpha = 1;
     this.audio.setTension(0);
     this.lastSecond = Number.POSITIVE_INFINITY;
   }
@@ -197,16 +205,19 @@ export class App {
     this.vibrate([40, 60, 80]);
     const summary = this.game.summary;
     if (!summary) return;
+    // Another open tab may have saved a better one since.
+    this.best = Math.max(this.best, loadBest());
     const isNewBest = summary.score > this.best;
     if (isNewBest) {
       this.best = summary.score;
       saveBest(this.best);
-      this.ui.setBest(this.best);
     }
+    this.ui.setBest(this.best);
     const round = this.round;
     window.setTimeout(() => {
       if (round !== this.round) return;
       this.ui.showOver(summary, this.best, isNewBest);
+      gsap.to(this.table, { alpha: 0, duration: 0.3 });
       this.audio.setScene('menu');
       if (!isNewBest) return;
       this.effects.celebrate();
@@ -246,7 +257,7 @@ export class App {
     this.effects.placed(
       result.cells.map((cell) => this.board.cellPosition(cell)),
       piece.color,
-      result.placePoints,
+      result.clear ? 0 : result.placePoints,
     );
     this.sound('place');
     this.vibrate(8);
@@ -309,6 +320,7 @@ export class App {
   }
 
   private closeHelp(): void {
+    this.helpSeen = true;
     saveHelpSeen();
     if (this.helpReturn === 'round') this.startRound();
     else this.ui.show(this.helpReturn);
@@ -360,6 +372,7 @@ export class App {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const applyMotion = (): void => {
       this.background.setReducedMotion(motion.matches);
+      this.board.setReducedMotion(motion.matches);
       this.effects.setReducedMotion(motion.matches);
     };
     motion.addEventListener('change', applyMotion);

@@ -11,11 +11,8 @@ export interface Motion {
   readonly reduced: boolean;
 }
 
-const bannerSize = (layout: Layout): number =>
-  clamp(Math.min(layout.width * 0.145, layout.hexSize * 2.8), 32, 88);
-
 /** The lowest edge of the combo banner, so that points do not land on it. */
-export const bannerBottom = (layout: Layout): number => layout.banner.y + bannerSize(layout) * 0.75;
+export const bannerBottom = (layout: Layout): number => layout.banner.y + layout.banner.size * 0.75;
 
 /** "+5": rises a little and fades. */
 export const smallScore = (
@@ -101,12 +98,12 @@ export const bigScore = (
 
 /** "2 lines ×2": pops in at the top, tilted. */
 export const comboBanner = (layer: Container, lines: number, { layout, reduced }: Motion): Actor => {
-  const size = bannerSize(layout);
+  const { size } = layout.banner;
   const holder = new Container();
   const text = label(`${lines} lines ×${lines}`, size, THEME.gold, 0.26);
   holder.addChild(text);
   const place = (next: Layout): void => {
-    const resize = bannerSize(next) / size;
+    const resize = next.banner.size / size;
     const fit = fitScale(text.width * resize, next, 1.22) * resize;
     const spot = inside(next.banner, text.width * fit * 1.18, text.height * fit * 1.18, next);
     holder.position.set(spot.x, spot.y);

@@ -11,8 +11,11 @@ const ok = (name, cond, extra = '') => {
 };
 const btn = (page, name) => page.getByRole('button', { name }).filter({ visible: true }).first();
 const scr = (page) => page.evaluate(() => window.combfallApp.ui.screen);
-const until = (page, s, t = 9000) =>
-  page.waitForFunction((x) => window.combfallApp.ui.screen === x, s, { timeout: t });
+/** Waits for a screen, and until its buttons take clicks. */
+const until = async (page, s, t = 9000) => {
+  await page.waitForFunction((x) => window.combfallApp.ui.screen === x, s, { timeout: t });
+  await page.waitForTimeout(420);
+};
 const runs = {
   async first() {
     const o = await open({ query: '?seed=3', seen: false });
@@ -77,6 +80,7 @@ const runs = {
       Object.defineProperty(document, 'hidden', { value: false, configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
     });
+    await until(page, 'pause');
     await btn(page, /restart/i).click();
     await until(page, 'game');
     s = await state(page);

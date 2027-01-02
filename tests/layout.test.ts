@@ -121,6 +121,12 @@ describe.each(CASES)('layout at $w x $h, $notch', ({ w, h, safe }) => {
     expect(clashes).toEqual([]);
   });
 
+  it('keeps the combo text below the streak in portrait', () => {
+    const { banner, hud, orientation } = computeLayout(w, h, safe);
+    if (orientation === 'landscape') return;
+    expect(banner.y - banner.size * 0.6).toBeGreaterThanOrEqual(hud.streak.y + hud.streak.height - EPSILON);
+  });
+
   it('has rotate buttons big enough to touch', () => {
     for (const tray of computeLayout(w, h, safe).trays) {
       expect(tray.rotate.radius).toBeGreaterThanOrEqual(22);
