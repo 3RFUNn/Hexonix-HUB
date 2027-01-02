@@ -1,0 +1,26 @@
+node_modules/
+/dist/
+/dev/
+/out/
+
+# Android build
+.gradle/
+/android/local.properties
+/android/build/
+/android/app/build/
+/android/app/src/main/assets/
+*.apk
+*.aab
+
+# Windows build
+/windows/web/
+*.exe
+*.syso
+
+# Signing keys never belong in the repo
+*.keystore
+*.jks
+
+.DS_Store
+.idea/
+.vscode/
