@@ -192,6 +192,55 @@ const runs = {
     await page.screenshot({ path: `${out}size-after-prune.png` });
     return o;
   },
+  /** Phones and scaled Windows screens have pixel ratios like 2.625, where sizes do not divide evenly. */
+  async screens() {
+    const errors = [];
+    const screens = [
+      [412, 892, 2.625],
+      [393, 851, 2.75],
+      [384, 823, 2.8125],
+      [360, 780, 3],
+      [480, 900, 1.25],
+      [480, 900, 1.5],
+      [480, 900, 1.75],
+    ];
+    let last;
+    for (const [width, height, scale] of screens) {
+      await last?.browser.close();
+      last = await open({ query: '?seed=7', width, height, scale });
+      const { page } = last;
+      await startGame(page);
+      const m = (await moves(page))[20];
+      await drag(page, m.slot, m.q, m.r);
+      const { drawn, blank } = await page.evaluate(() => {
+        let drawn = 0;
+        let blank = 0;
+        const copy = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+        const look = (node) => {
+          const picture = node.visible && node.texture?.source?.resource;
+          if (picture instanceof HTMLCanvasElement) {
+            copy.canvas.width = picture.width;
+            copy.canvas.height = picture.height;
+            copy.drawImage(picture, 0, 0);
+            const { data } = copy.getImageData(0, 0, picture.width, picture.height);
+            if (data.some((value) => value > 0)) drawn++;
+            else blank++;
+          }
+          if (node.visible) node.children?.forEach(look);
+        };
+        look(window.combfallApp.pixi.stage);
+        return { drawn, blank };
+      });
+      ok(
+        `every picture is drawn at ${width}x${height}@${scale}`,
+        drawn > 10 && blank === 0,
+        `${blank} blank`,
+      );
+      await page.screenshot({ path: `${out}screen-${scale}.png` });
+      errors.push(...last.errors);
+    }
+    return { ...last, errors };
+  },
 };
 const o = await runs[which]();
 ok('no page errors', o.errors.length === 0, o.errors.slice(0, 4).join(' | '));

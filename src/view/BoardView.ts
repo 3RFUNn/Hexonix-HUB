@@ -1,8 +1,9 @@
 import { gsap } from 'gsap';
-import { CanvasSource, Container, FillGradient, Graphics, Sprite, Texture } from 'pixi.js';
+import { Container, FillGradient, Graphics, Sprite, Texture } from 'pixi.js';
 import type { DetachedTile, IBoardView } from '../contracts';
 import { CELLS, cellToPoint, SQRT3 } from '../core/hex';
 import type { CellIndex, ColorId, Tile } from '../core/types';
+import { canvasTexture } from './canvasTexture';
 import type { Layout, Point } from './layout';
 import { THEME } from './theme';
 import { TileNode, tileTexture, traceHex } from './tiles';
@@ -89,7 +90,7 @@ const bake = (halfW: number, halfH: number, draw: (ctx: CanvasRenderingContext2D
     ctx.setTransform(ratio, 0, 0, ratio, canvas.width / 2, canvas.height / 2);
     draw(ctx, ratio);
   }
-  return new Texture({ source: new CanvasSource({ resource: canvas, resolution: ratio }) });
+  return canvasTexture(canvas, ratio);
 };
 
 const plateTexture = (size: number): Texture =>

@@ -1,5 +1,6 @@
-import { CanvasSource, Rectangle, Texture } from 'pixi.js';
+import { Rectangle, Texture } from 'pixi.js';
 import type { ColorId } from '../core/types';
+import { canvasTexture } from '../view/canvasTexture';
 import { THEME, TILE_COLORS, type TilePalette } from '../view/theme';
 import { traceHex } from '../view/tiles';
 
@@ -112,7 +113,7 @@ export type Picture = keyof typeof PICTURES;
 export const dropOf = (color: ColorId): Picture => `drop${color}`;
 export const hexOf = (color: ColorId): Picture => `hex${color}`;
 
-const canvasTexture = (width: number, height: number, ratio: number, draw: Draw): Texture => {
+const painted = (width: number, height: number, ratio: number, draw: Draw): Texture => {
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(width * ratio);
   canvas.height = Math.ceil(height * ratio);
@@ -121,7 +122,7 @@ const canvasTexture = (width: number, height: number, ratio: number, draw: Draw)
     ctx.scale(ratio, ratio);
     draw(ctx);
   }
-  return new Texture({ source: new CanvasSource({ resource: canvas, resolution: ratio }) });
+  return canvasTexture(canvas, ratio);
 };
 
 let atlas: Record<Picture, Texture> | null = null;
@@ -131,7 +132,7 @@ export const pictures = (): Record<Picture, Texture> => {
   const names = Object.keys(PICTURES) as Picture[];
   const rows = Math.ceil(names.length / COLUMNS);
   const spot = (i: number): [number, number] => [(i % COLUMNS) * CELL, Math.floor(i / COLUMNS) * CELL];
-  const sheet = canvasTexture(COLUMNS * CELL, rows * CELL, RATIO, (ctx) => {
+  const sheet = painted(COLUMNS * CELL, rows * CELL, RATIO, (ctx) => {
     names.forEach((name, i) => {
       const [x, y] = spot(i);
       ctx.save();
@@ -158,7 +159,7 @@ const lazy = (make: () => Texture): (() => Texture) => {
 
 export const RING_SIZE = 256;
 export const ringTexture = lazy(() =>
-  canvasTexture(RING_SIZE, RING_SIZE, 1, (ctx) => {
+  painted(RING_SIZE, RING_SIZE, 1, (ctx) => {
     const c = RING_SIZE / 2;
     for (const [width, alpha] of [
       [18, 0.12],
@@ -177,7 +178,7 @@ export const ringTexture = lazy(() =>
 /** The large droplet that carries a multiplier, sharp at its full size. */
 export const BIG_DROP_SIZE = 128;
 export const bigDropTexture = lazy(() =>
-  canvasTexture(BIG_DROP_SIZE, BIG_DROP_SIZE, RATIO, (ctx) => {
+  painted(BIG_DROP_SIZE, BIG_DROP_SIZE, RATIO, (ctx) => {
     ctx.translate(BIG_DROP_SIZE / 2, BIG_DROP_SIZE / 2);
     const r = BIG_DROP_SIZE / 2 - 4;
     const body = ctx.createRadialGradient(-r * 0.2, -r * 0.3, r * 0.1, 0, 0, r);
@@ -204,7 +205,7 @@ export const bigDropTexture = lazy(() =>
 export const VIGNETTE_BORDER = 96;
 
 export const vignetteTexture = lazy(() =>
-  canvasTexture(256, 256, 1, (ctx) => {
+  painted(256, 256, 1, (ctx) => {
     const picture = ctx.createImageData(256, 256);
     const depth = (v: number): number => Math.max(0, VIGNETTE_BORDER - Math.min(v, 255 - v));
     for (let y = 0; y < 256; y++) {

@@ -1,5 +1,6 @@
-import { CanvasSource, Container, Sprite, Texture } from 'pixi.js';
+import { Container, Sprite, type Texture } from 'pixi.js';
 import type { ColorId, Multiplier, Tile } from '../core/types';
+import { canvasTexture } from './canvasTexture';
 import { FONT_DISPLAY, TILE_COLORS } from './theme';
 
 /** Tiles are drawn once per colour and size on a canvas, then shown as sprites: sharp and cheap. */
@@ -49,7 +50,7 @@ const bake = (key: string, half: number, draw: (ctx: CanvasRenderingContext2D) =
     ctx.setTransform(ratio, 0, 0, ratio, side / 2, side / 2);
     draw(ctx);
   }
-  const texture = new Texture({ source: new CanvasSource({ resource: canvas, resolution: ratio }) });
+  const texture = canvasTexture(canvas, ratio);
   textures.set(id, texture);
   return texture;
 };
