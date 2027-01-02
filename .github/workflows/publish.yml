@@ -1,0 +1,69 @@
+# Publishes V1.00 with the three finished game files, then deletes the branches nobody needs any more.
+# Start it by hand, once: Actions > Publish V1.00 > Run workflow.
+# The files wait in the folder release-files on the branch claude/nice-hopper-08ybqc, never on main.
+name: Publish V1.00
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SUMS: |
+        31e0e6c8fbdb4d2200b7cdf0053aebdf6ec0c7119fd589b0abf2c4c7e4f61d84  Combfall.html
+        f4732624224483dc5f8e9221c80e8a6cbc13f9e116935597d2b8c7b944ca9414  Combfall.apk
+        e9ac6e1ba1c1ffc96dba9959dceb484381d2be326be21769d63adc559d1a5049  Combfall.exe
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: claude/nice-hopper-08ybqc
+          persist-credentials: false
+
+      - name: Check that these are the tested files
+        working-directory: release-files
+        run: printf '%s' "$SUMS" | sha256sum --check --strict
+
+      - name: Publish the release
+        working-directory: release-files
+        run: |
+          if gh release view V1.00 >/dev/null 2>&1; then
+            echo "V1.00 is already published"
+          else
+            gh release create V1.00 Combfall.html Combfall.apk Combfall.exe \
+              --target main --title "Combfall V1.00" --notes-file notes.md
+          fi
+
+      - name: Check the published files
+        run: |
+          gh release download V1.00 --dir published
+          cd published
+          printf '%s' "$SUMS" | sha256sum --check --strict
+          echo "Published: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/V1.00" >>"$GITHUB_STEP_SUMMARY"
+
+      - name: Delete the extra branches
+        run: |
+          # Counts the files in which a branch has something that main does not.
+          # The waiting release files do not count: they are published by now.
+          unmerged() {
+            gh api "repos/$GH_REPO/compare/main...$1" \
+              --jq '[.files[].filename | select(startswith("release-files/") | not)] | length'
+          }
+          for branch in Erfan Kamran claude/nice-hopper-08ybqc; do
+            if ! count=$(unmerged "$branch"); then
+              echo "::warning::$branch could not be read, so it was left alone"
+            elif [[ $count != 0 ]]; then
+              echo "::warning::$branch was kept: it has work that is not in main"
+            else
+              gh api --method DELETE "repos/$GH_REPO/git/refs/heads/$branch"
+              echo "Deleted the branch $branch" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          done
