@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Combfall</title>
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#1c6a6a"/><stop offset=".6" stop-color="#0e3d40"/><stop offset="1" stop-color="#07262a"/></radialGradient>
+    <linearGradient id="honey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd163"/><stop offset="1" stop-color="#f29a0c"/></linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f29a0c"/><stop offset="1" stop-color="#ffc043"/></linearGradient>
+    <path id="hex" d="M0-82 71-41V41L0 82-71 41V-41Z" stroke-width="26" stroke-linejoin="round"/>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <g transform="translate(256 262)">
+    <g transform="translate(-92 53)"><use href="#hex" y="15" fill="#8f1f14" stroke="#8f1f14"/><use href="#hex" fill="#e9533c" stroke="#e9533c"/><path d="M0-60 52-30V30L0 60-52 30V-30Z" fill="#ff7a62"/></g>
+    <g transform="translate(92 53)"><use href="#hex" y="15" fill="#2a3596" stroke="#2a3596"/><use href="#hex" fill="#5b6fe6" stroke="#5b6fe6"/><path d="M0-60 52-30V30L0 60-52 30V-30Z" fill="#8fa2ff"/></g>
+    <g transform="translate(0 -106)"><use href="#hex" y="15" fill="#a85c00" stroke="#a85c00"/><use href="#hex" fill="url(#honey)" stroke="url(#honey)"/><path d="M0-60 52-30V30L0 60-52 30V-30Z" fill="url(#inner)"/><ellipse cx="-26" cy="-46" rx="17" ry="8" transform="rotate(-28 -26 -46)" fill="#fff" opacity=".8"/></g>
+  </g>
+</svg>
