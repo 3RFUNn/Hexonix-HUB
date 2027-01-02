@@ -5,7 +5,7 @@ Browser hex puzzle (TypeScript, PixiJS 8, GSAP, Vite). One build, `dist/index.ht
 ## Commands
 
 - `npm run dev`, `npm test`, `npx tsc -p .`, `npm run check`, `npm run fix`, `npm run build`
-- `node scripts/play/flow.mjs <first|pause|time|stuck|resize>` and `node scripts/play/bot.mjs 390 844 7 40 name` play the real game (development server on port 5170, Playwright)
+- `node scripts/play/flow.mjs <first|pause|time|stuck|resize|screens>` and `node scripts/play/bot.mjs 390 844 7 40 name` play the real game (development server on port 5170, Playwright)
 - `scripts/build-android.sh`, `scripts/build-windows.sh` after `npm run build`
 
 ## Rules for changes
@@ -15,6 +15,7 @@ Browser hex puzzle (TypeScript, PixiJS 8, GSAP, Vite). One build, `dist/index.ht
 - The game state changes at once. Animation follows and must never delay or change it.
 - Coordinates are axial with y pointing down. Clockwise turn: `(q, r)` to `(-r, q + r)`.
 - Positions and sizes come from `computeLayout`. Nothing else decides where things go.
+- Turn a canvas into a picture with `canvasTexture` only. Giving PixiJS a resolution like 2.625 itself wipes the canvas.
 - Free old pictures with `texture.source.unload()`, not `destroy()`: the renderer may still hold them for a frame.
 - Kill GSAP tweens one target at a time. `killTweensOf([a, b])` can miss tweens that have not started.
 - No network requests, no external files, no Content-Security-Policy tag (the Windows app injects scripts).

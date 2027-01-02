@@ -1,4 +1,5 @@
-import { CanvasSource, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { canvasTexture } from './canvasTexture';
 import type { Layout } from './layout';
 import { THEME } from './theme';
 
@@ -20,21 +21,17 @@ const scatter = (n: number): number => {
   return v - Math.floor(v);
 };
 
-const canvasTexture = (
-  width: number,
-  height: number,
-  draw: (ctx: CanvasRenderingContext2D) => void,
-): Texture => {
+const painted = (width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void): Texture => {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (ctx) draw(ctx);
-  return new Texture({ source: new CanvasSource({ resource: canvas }) });
+  return canvasTexture(canvas);
 };
 
 const skyTexture = (width: number, height: number): Texture =>
-  canvasTexture(width, height, (ctx) => {
+  painted(width, height, (ctx) => {
     const x = width / 2;
     const y = height * 0.44;
     const sky = ctx.createRadialGradient(x, y, 0, x, y, Math.hypot(x, height - y));
@@ -56,7 +53,7 @@ const skyTexture = (width: number, height: number): Texture =>
   });
 
 const moteTexture = (): Texture =>
-  canvasTexture(48, 48, (ctx) => {
+  painted(48, 48, (ctx) => {
     const fade = ctx.createRadialGradient(24, 24, 0, 24, 24, 24);
     fade.addColorStop(0, 'rgba(255,255,255,1)');
     fade.addColorStop(0.28, 'rgba(255,255,255,0.8)');
